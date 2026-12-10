@@ -1,40 +1,55 @@
-# FenoAI WhatsApp AI Bot v3.0
-
-**FenoAI v3.0**, Chromium/Puppeteer olmadan doğrudan WebSocket üzerinden çalışan (`@whiskeysockets/baileys`), resmi `@google/genai` SDK ve çoklu AI sağlayıcı desteğine (Gemini, OpenAI, OpenRouter, Anthropic Claude) sahip, tam multimodal analiz, gerçek görsel üretimi, sesli yanıt (TTS), SQLite hafıza ve şifreli Web Yönetim Paneli sunan yeni nesil WhatsApp yapay zeka asistanıdır.
-
----
-
-## Öne Çıkan Özellikler
-
-- **Baileys Altyapısı (Chromium Yok)**: Puppeteer çökme hataları olmadan ~10 kat daha düşük RAM kullanımı, hızlı başlangıç, QR kod + telefon numarasıyla eşleştirme (Pairing Code) ve üstel geri çekilmeli otomatik yeniden bağlanma.
-- **Çoklu AI Sağlayıcı & Resmi `@google/genai` SDK**:
-  - **Google Gemini** (ana sağlayıcı): Yapısal çok turlu sohbet, **Google Arama (Grounding)** ile güncel web bilgisi, gerçek görsel üretimi (`gemini-2.5-flash-image` / `imagen-3` / `imagen-4`), **TTS sesli yanıt** (`gemini-2.5-flash-preview-tts`).
-  - **OpenAI / OpenRouter / Anthropic Claude**: `.env`, `/admin model` komutu veya Web Panelinden yeniden başlatmadan anında geçiş.
-- **Tam Multimodal Medya Pipeline (Tek İndirme)**:
-  - 🖼️ Görsel, 📄 PDF, DOCX, TXT/CSV/JSON/MD, 🎙️ WhatsApp Sesli Mesaj (PTT), 🎵 Ses ve 🎬 Video analizi.
-  - Medya ile birlikte yazılan açıklama (caption) ve alıntılanan mesajlar dikkate alınır; analiz sonucu sohbet hafızasına kaydedilir.
-  - Maksimum dosya boyutu koruması ve `uploads/` için otomatik süre sonu temizliği.
-- **Akıllı Hibrit Tetikleme (DM & Grup Desteği)**:
-  - **Özel Mesaj (DM)**: `BOT_TAG` boşsa etiketsiz doğrudan yanıt verir; doluysa etiketi arar.
-  - **Gruplar**: Yalnızca bot `@etiketlendiğinde`, botun mesajına yanıt (reply) verildiğinde veya `/` komutu kullanıldığında devreye girer.
-- **Gömülü SQLite Hafıza & Otomatik Özetleme**:
-  - Windows, Linux ve macOS'ta C++ derlemesi gerektirmeyen gömülü SQLite (`sql.js`) + kronolojik günlük metin logları.
-  - Uzun sohbetlerde eski mesajları otomatik özetleyerek hafızayı korur ve token maliyetini düşürür.
-- **Erişim Kontrolü & Spam Koruması**:
-  - Kişi başı kayan pencereli hız limiti (rate limit), günlük görsel/TTS kotaları, sohbet başı sıralı işlem kuyruğu (race condition koruması), kara liste (blacklist), izin listesi (whitelist) ve bakım modu.
-- **Şifreli Web Yönetim Paneli**:
-  - Canlı QR kod & eşleştirme kodu, anlık istatistikler ve 14 günlük aktivite grafiği, sohbet geçmişi inceleme/temizleme, canlı model/prompt/kota ayarları, erişim kuralları ve SSE tabanlı canlı log akışı.
+<div align="center">
+  <h1>FenoAI WhatsApp Bot <kbd>v3.0</kbd></h1>
+  <p><strong>Headless Multi-Provider Multimodal WhatsApp AI Assistant</strong></p>
+  <p>
+    <img src="https://img.shields.io/badge/Node.js-20+-111114?style=for-the-badge&labelColor=17171c&logo=nodedotjs&logoColor=e11d48" alt="Node.js 20+" />
+    <img src="https://img.shields.io/badge/Baileys-v7-111114?style=for-the-badge&labelColor=17171c&logo=whatsapp&logoColor=f4f4f6" alt="Baileys" />
+    <img src="https://img.shields.io/badge/Gemini%20%7C%20OpenAI%20%7C%20Claude-Multi--AI-111114?style=for-the-badge&labelColor=17171c&logo=googlegemini&logoColor=f4f4f6" alt="Multi-AI" />
+    <img src="https://img.shields.io/badge/SQLite-Embedded-111114?style=for-the-badge&labelColor=17171c&logo=sqlite&logoColor=f4f4f6" alt="SQLite" />
+    <img src="https://img.shields.io/badge/Docker-Ready-111114?style=for-the-badge&labelColor=17171c&logo=docker&logoColor=f4f4f6" alt="Docker" />
+    <a href="./LICENSE">
+      <img src="https://img.shields.io/badge/License-AGPL--3.0-e11d48?style=for-the-badge&labelColor=111114" alt="AGPL-3.0" />
+    </a>
+  </p>
+</div>
 
 ---
 
-## Hızlı Kurulum
+**FenoAI v3.0** is a next-generation WhatsApp AI assistant running directly over WebSockets via `@whiskeysockets/baileys` — **without Chromium or Puppeteer**. Powered by the official `@google/genai` SDK alongside **OpenAI, OpenRouter, and Anthropic Claude**, it delivers full multimodal media understanding, real image generation, text-to-speech voice replies (TTS), embedded SQLite conversational memory, and a password-protected Web Admin Dashboard.
 
-### 1. Gereksinimler
-- **Node.js 20+** (önerilen: Node 22)
-- En az bir AI API anahtarı (önerilen: [Google AI Studio](https://aistudio.google.com/) üzerinden `GEMINI_API_KEY`)
-- *(İsteğe bağlı)* WhatsApp sesli mesaj (PTT OGG/Opus) dönüşümü için `ffmpeg` (yüklü değilse otomatik olarak standart WAV ses dosyası gönderir; Docker imajında hazır gelir).
+---
 
-### 2. Kurulum ve Yapılandırma
+## Highlights
+
+- **Headless Baileys Engine (No Chromium)**: ~10× lower RAM footprint without Puppeteer crashes, instant startup, QR code & phone-number **Pairing Code** authentication, and exponential backoff auto-reconnect.
+- **Multi-Provider AI & Official `@google/genai` SDK**:
+  - **Google Gemini (Primary)**: Structured multi-turn chat, **Google Search Grounding** for live web results, native image generation (`gemini-2.5-flash-image` / `imagen-3` / `imagen-4`), and **TTS voice replies** (`gemini-2.5-flash-preview-tts`).
+  - **OpenAI / OpenRouter / Anthropic Claude**: Hot-swap models at runtime via `.env`, `/admin model`, or the Web Dashboard with zero restarts.
+- **Full Multimodal Media Pipeline (Single Download)**:
+  - Analyzes **Images**, **PDF**, **DOCX**, **TXT/CSV/JSON/MD**, **WhatsApp Voice Notes (PTT)**, **Audio**, and **Video**.
+  - Respects media captions and quoted/replied messages, storing summaries back into chat memory.
+  - Enforces max file size limits and automatic TTL cleanup for `uploads/`.
+- **Smart Hybrid Triggering (DM & Group Aware)**:
+  - **Direct Messages**: Replies directly when `BOT_TAG` is empty, or listens for the configured tag when set.
+  - **Group Chats**: Activates strictly when `@mentioned`, replied to, or invoked with a `/` command.
+- **Embedded SQLite Memory & Auto-Summarization**:
+  - Zero-native-build embedded SQLite (`sql.js`) across Windows, Linux, and macOS plus chronological daily text logs.
+  - Automatically condenses older turns in long conversations to preserve context while reducing token cost.
+- **Access Control & Anti-Spam**:
+  - Per-user sliding-window rate limiting, daily image/TTS quotas, per-chat sequential execution queues (race-condition protection), blacklist/whitelist rules, and maintenance mode.
+- **Protected Web Management Dashboard**:
+  - Live QR & pairing code pairing, real-time metrics with 14-day activity chart, chat history browser/reset, live model/prompt/quota tuning, access rule editor, and SSE live log streaming.
+
+---
+
+## Quick Start
+
+### 1. Prerequisites
+- **Node.js 20+** (Node 22 recommended)
+- At least one AI API key (recommended: `GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com/))
+- *(Optional)* `ffmpeg` for WhatsApp PTT OGG/Opus voice-note conversion (gracefully falls back to standard WAV audio if absent; preinstalled in Docker image).
+
+### 2. Install & Configure
 ```bash
 git clone https://github.com/fenokingtr/FenoAI_WhatsAppBOT.git
 cd FenoAI_WhatsAppBOT
@@ -42,33 +57,33 @@ npm install
 cp .env.example .env
 ```
 
-`.env` dosyasını açıp en azından şu alanları doldurun:
+Edit `.env` and populate at least:
 ```env
-GEMINI_API_KEY=buraya_api_anahtariniz
+GEMINI_API_KEY=your_api_key_here
 ADMIN_NUMBERS=905551234567
-ADMIN_PASSWORD=guclu_bir_panel_sifresi
+ADMIN_PASSWORD=your_strong_panel_password
 ```
 
-### 3. Başlatma
+### 3. Start the Bot
 ```bash
 npm start
 ```
-- **Terminal**: QR kod doğrudan terminalde görünür.
-- **Web Paneli**: Tarayıcıdan `http://127.0.0.1:3000` adresine gidip `ADMIN_PASSWORD` ile giriş yapabilir, QR kodu buradan da tarayabilirsiniz.
+- **Terminal**: Scan the QR code printed directly in the console.
+- **Web Dashboard**: Visit `http://127.0.0.1:3000`, sign in with `ADMIN_PASSWORD`, and pair or manage the bot live.
 
 ---
 
-## Docker ile Çalıştırma
+## Deployment
 
+### Docker Compose
 ```bash
 cp .env.example .env
-# .env dosyasını düzenleyin
+# Edit .env with your credentials
 docker compose up -d --build
 docker compose logs -f
 ```
 
-## PM2 ile Çalıştırma
-
+### PM2
 ```bash
 npm install -g pm2
 pm2 start ecosystem.config.cjs
@@ -77,68 +92,68 @@ pm2 logs fenoai-bot
 
 ---
 
-## WhatsApp Komutları
+## WhatsApp Commands
 
-### Kullanıcı Komutları
-| Komut | Açıklama |
-| ----- | -------- |
-| `/yardim` | Tüm komutları listeler |
-| `/ciz <açıklama>` | Yapay zeka ile görsel üretip doğrudan gönderir |
-| `/ses <metin>` | Metni sesli mesaja (TTS) çevirir |
-| `/sesli ac` / `/sesli kapat` | Bu sohbet için otomatik sesli yanıtı açar/kapatır |
-| `/ara <soru>` | Google Arama destekli ve kaynaklı güncel yanıt verir |
-| `/ozet` | Sohbetin mevcut hafıza özetini gösterir |
-| `/sifirla` | Bu sohbetin hafızasını ve özetini temizler |
-| `/profil` | Günlük mesaj/görsel/TTS kullanım kotasını gösterir |
+### User Commands
+| Command | Description |
+| :--- | :--- |
+| `/yardim` | Lists all available commands |
+| `/ciz <prompt>` | Generates an AI image and sends it directly to chat |
+| `/ses <text>` | Converts text to a voice message (TTS) |
+| `/sesli ac` / `/sesli kapat` | Toggles automatic voice replies for the current chat |
+| `/ara <query>` | Answers with live Google Search grounding and sources |
+| `/ozet` | Displays the current chat's memory summary |
+| `/sifirla` | Clears conversation history and summary for this chat |
+| `/profil` | Shows daily message, image, and TTS quota usage |
 
-Doğal dilde de net görsel istekleri desteklenir (ör. `resim oluştur: gün batımında kapadokya`). Normal cümlelerdeki "çizgi film" veya "image" gibi kelimeler yanlışlıkla görsel üretimini tetiklemez.
+Natural-language image requests (e.g. `resim oluştur: gün batımında kapadokya`) are also detected accurately without false positives from casual mentions of words like `"image"` or `"çizgi film"`.
 
-### Yönetici Komutları (`ADMIN_NUMBERS`)
-| Komut | Açıklama |
-| ----- | -------- |
-| `/admin durum` | Çalışma süresi, RAM, aktif model ve günlük istatistikler |
-| `/admin model <sağlayıcı/model>` | Aktif AI sağlayıcısını/modelini canlı değiştirir |
-| `/admin arama ac\|kapat` | Google Arama desteğini açar/kapatır |
-| `/admin prompt <metin\|sifirla>` | Bot kişiliğini canlı günceller |
-| `/admin engelle <numara>` | Kullanıcıyı veya grubu kara listeye alır |
-| `/admin kaldir <numara>` | Kara/izin liste kuralını kaldırır |
-| `/admin izin <numara\|bu>` | Kullanıcıyı veya bulunulan grubu izin listesine ekler |
-| `/admin mod acik\|izinli` | Herkese açık veya yalnızca izin listesi moduna geçer |
-| `/admin duraklat` / `/admin devam` | Botu bakım moduna alır / tekrar açar |
-| `/admin temizle` | Süresi dolmuş medya dosyalarını hemen temizler |
+### Admin Commands (`ADMIN_NUMBERS`)
+| Command | Description |
+| :--- | :--- |
+| `/admin durum` | Shows uptime, memory usage, active model, and daily stats |
+| `/admin model <provider/model>` | Live-switches the active AI provider or model |
+| `/admin arama ac\|kapat` | Enables or disables Google Search grounding |
+| `/admin prompt <text\|sifirla>` | Live-updates or resets the bot system persona |
+| `/admin engelle <number>` | Adds a user or group to the blacklist |
+| `/admin kaldir <number>` | Removes a blacklist or whitelist rule |
+| `/admin izin <number\|bu>` | Adds a number or the current group to the whitelist |
+| `/admin mod acik\|izinli` | Switches between public mode and whitelist-only mode |
+| `/admin duraklat` / `/admin devam` | Toggles maintenance mode |
+| `/admin temizle` | Immediately purges expired temporary media files |
 
 ---
 
-## Proje Yapısı
+## Project Structure
 
 ```text
 FenoAI_WhatsAppBOT/
 ├── src/
-│   ├── index.js                # Ana giriş noktası & güvenli kapatma
-│   ├── config.js               # Ortam değişkenleri + canlı ayar katmanı
-│   ├── logger.js               # Pino + SSE log akışı + günlük metin logları
-│   ├── db/database.js          # Gömülü SQLite (sql.js) veritabanı
+│   ├── index.js                # Entrypoint & graceful shutdown
+│   ├── config.js               # Environment config + live runtime overrides
+│   ├── logger.js               # Pino logger + SSE stream + daily text logs
+│   ├── db/database.js          # Embedded SQLite (sql.js) persistence layer
 │   ├── ai/
-│   │   ├── index.js            # Çoklu AI sağlayıcı yöneticisi
-│   │   ├── gemini.js           # Resmi @google/genai (sohbet, arama, görsel, medya, TTS)
-│   │   ├── openaiCompatible.js # OpenAI & OpenRouter sağlayıcısı
-│   │   ├── anthropic.js        # Anthropic Claude sağlayıcısı
-│   │   └── audio.js            # PCM->WAV ve ffmpeg OGG/Opus PTT dönüştürücü
+│   │   ├── index.js            # Multi-provider AI router
+│   │   ├── gemini.js           # Official @google/genai (chat, search, image, media, TTS)
+│   │   ├── openaiCompatible.js # OpenAI & OpenRouter adapter
+│   │   ├── anthropic.js        # Anthropic Claude adapter
+│   │   └── audio.js            # PCM->WAV & ffmpeg OGG/Opus PTT converter
 │   ├── whatsapp/
-│   │   ├── client.js           # Baileys istemcisi (QR, Pairing Code, auto-reconnect)
-│   │   └── format.js           # WhatsApp biçimlendirme, bölme ve mesaj ayrıştırıcı
+│   │   ├── client.js           # Baileys client (QR, Pairing Code, auto-reconnect)
+│   │   └── format.js           # WhatsApp markdown formatting, splitting & parser
 │   ├── services/
-│   │   ├── media.js            # Tek indirmeli medya yönetimi & otomatik temizlik
-│   │   ├── accessControl.js    # Admin, blacklist/whitelist, rate limit, kota, kuyruk
-│   │   └── memory.js           # SQLite sohbet hafızası & otomatik özetleme
+│   │   ├── media.js            # Single-download media pipeline & TTL cleanup
+│   │   ├── accessControl.js    # Admin, blacklist/whitelist, rate-limit, quota & queue
+│   │   └── memory.js           # SQLite chat memory & auto-summarization
 │   ├── bot/
-│   │   ├── triggers.js         # DM/Grup hibrit tetikleme & görsel niyet algılama
-│   │   ├── commands.js         # Kullanıcı ve admin komut yönlendiricisi
-│   │   └── handler.js          # Ana mesaj işleme hattı
+│   │   ├── triggers.js         # Hybrid DM/Group triggers & image intent detection
+│   │   ├── commands.js         # User & admin command router
+│   │   └── handler.js          # Core message processing pipeline
 │   └── web/
-│       ├── server.js           # Şifreli Express API + SSE sunucusu
-│       └── public/             # Web Yönetim Paneli arayüzü
-├── test/                       # Otomatik birim & entegrasyon testleri (npm test)
+│       ├── server.js           # Authenticated Express API + SSE server
+│       └── public/             # Web Admin Dashboard UI
+├── test/                       # Unit & integration test suite (npm test)
 ├── Dockerfile
 ├── docker-compose.yml
 ├── ecosystem.config.cjs
@@ -147,15 +162,19 @@ FenoAI_WhatsAppBOT/
 
 ---
 
-## Testleri Çalıştırma
+## Testing
 
 ```bash
 npm test
 ```
 
-## İletişim & Lisans
+## Security & License
 
-- Geliştirici: **FenoKingTR | Bedrettin Kökcü**
-- GitHub: https://github.com/fenokingtr
-- E-posta: bedrettinkokcu@gmail.com
-- Lisans: **AGPL-3.0** (detaylar için `LICENSE` dosyasına bakın).
+- See [SECURITY.md](./SECURITY.md) for security guidelines.
+- Licensed under **AGPL-3.0** — see [LICENSE](./LICENSE) for details.
+
+---
+
+<div align="center">
+  <sub>Built by <a href="https://github.com/fenokingtr"><strong>Bedrettin Kökcü (FenoKingTR)</strong></a> · <a href="mailto:bedrettinkokcu@gmail.com">bedrettinkokcu@gmail.com</a> · <a href="https://fenokingtr.xyz">fenokingtr.xyz</a></sub>
+</div>
