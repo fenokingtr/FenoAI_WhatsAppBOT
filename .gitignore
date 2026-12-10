@@ -1,17 +1,26 @@
 # Node.js dependencies
 node_modules/
 
-# Environment variables
+# Environment variables (secret keys!)
 .env
+.env.local
+.env.*.local
 
-# WhatsApp auth session
+# Runtime data, WhatsApp auth sessions, and SQLite DB
+data/
 .wwebjs_auth/
 .wwebjs_cache/
 
+# Uploaded media files
+uploads/
+
 # Logs
-logs
+logs/
 *.log
 npm-debug.log*
 
-# OS specific files
-.DS_Store 
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

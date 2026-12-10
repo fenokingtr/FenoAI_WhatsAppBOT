@@ -1,21 +1,20 @@
 # Security Policy
 
-## Supported Versions
+## Desteklenen Sürümler
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+| Sürüm | Destek Durumu |
+| ----- | ------------- |
+| 3.0.x | Destekleniyor |
+| < 3.0 | Desteklenmiyor |
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Güvenlik En İyi Uygulamaları
 
-## Reporting a Vulnerability
+- **API Anahtarları**: `.env` dosyası `.gitignore` içindedir; anahtarlarınızı asla Git deposuna eklemeyin. Yapılandırma için `.env.example` dosyasını kopyalayın.
+- **Web Yönetim Paneli**: `ADMIN_PASSWORD` için güçlü ve benzersiz bir şifre belirleyin. Paneli yalnızca yerel ağda kullanıyorsanız `WEB_HOST=127.0.0.1` olarak bırakın; dış ağa açacaksanız mutlaka HTTPS ters vekil (Nginx/Caddy) arkasında çalıştırın.
+- **WhatsApp Oturumu**: `data/auth/` klasörü aktif WhatsApp oturum anahtarlarınızı içerir; bu dizini kimseyle paylaşmayın.
 
-Use this section to tell people how to report a vulnerability.
+## Güvenlik Açığı Bildirimi
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Bir güvenlik açığı tespit ederseniz lütfen herkese açık Issue açmak yerine doğrudan proje geliştiricisiyle iletişime geçin:
+- E-posta: bedrettinkokcu@gmail.com
+- GitHub: https://github.com/fenokingtr/FenoAI_WhatsAppBOT

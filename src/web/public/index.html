@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FenoAI v3.0 — Yönetim Paneli</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Login View -->
+  <div id="login-view" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-badge">🤖</div>
+      <h1>FenoAI v3.0</h1>
+      <p class="muted">WhatsApp AI Bot Yönetim Paneli</p>
+      <form id="login-form">
+        <label for="login-password">Yönetici Şifresi</label>
+        <input id="login-password" type="password" placeholder="ADMIN_PASSWORD" autocomplete="current-password" required />
+        <button type="submit" class="btn btn-primary full">Giriş Yap</button>
+        <p id="login-error" class="error-text hidden"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dashboard View -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-icon">🤖</span>
+        <div>
+          <div class="brand-title">FenoAI</div>
+          <div class="brand-sub">v3.0 Control</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-tab="overview">📊 Genel Bakış</button>
+        <button class="nav-item" data-tab="chats">💬 Sohbetler</button>
+        <button class="nav-item" data-tab="settings">⚙️ AI & Ayarlar</button>
+        <button class="nav-item" data-tab="access">🔐 Erişim Kontrolü</button>
+        <button class="nav-item" data-tab="logs">📜 Canlı Loglar</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill" id="sidebar-status">Bağlanıyor...</div>
+        <button id="logout-btn" class="btn btn-ghost full">Çıkış Yap</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <h2 id="page-title">Genel Bakış</h2>
+        <div class="topbar-actions">
+          <button id="toggle-pause-btn" class="btn btn-secondary">⏸️ Duraklat</button>
+          <button id="refresh-btn" class="btn btn-ghost">🔄 Yenile</button>
+        </div>
+      </header>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- TAB: Overview -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Bugünkü Mesajlar</span>
+            <strong id="kpi-today-msg" class="kpi-value">0</strong>
+            <span id="kpi-total-msg" class="kpi-sub">Toplam: 0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Aktif Sohbetler</span>
+            <strong id="kpi-chats" class="kpi-value">0</strong>
+            <span id="kpi-chats-sub" class="kpi-sub">0 DM • 0 Grup</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Üretilen Görsel</span>
+            <strong id="kpi-images" class="kpi-value">0</strong>
+            <span id="kpi-images-sub" class="kpi-sub">Toplam: 0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Sesli Yanıt (TTS)</span>
+            <strong id="kpi-tts" class="kpi-value">0</strong>
+            <span id="kpi-system" class="kpi-sub">RAM: 0 MB</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>WhatsApp Bağlantısı</h3>
+              <span id="wa-badge" class="badge">disconnected</span>
+            </div>
+            <div id="wa-connected-box" class="hidden">
+              <p class="info-line">Bağlı Hesap: <strong id="wa-user">-</strong></p>
+              <p class="info-line">Çalışma Süresi: <strong id="sys-uptime">-</strong></p>
+              <p class="info-line">Aktif AI: <strong id="sys-provider">-</strong></p>
+            </div>
+            <div id="wa-qr-box" class="qr-box hidden">
+              <p class="muted">WhatsApp &gt; Bağlantılı Cihazlar &gt; Cihaz Bağla ile tarayın:</p>
+              <img id="wa-qr-img" alt="WhatsApp QR Kodu" />
+            </div>
+            <div id="wa-pairing-result" class="pairing-banner hidden"></div>
+            <div class="pairing-row">
+              <input id="pairing-phone" type="text" placeholder="Telefon ile eşleştir (örn: 905551234567)" />
+              <button id="pairing-btn" class="btn btn-secondary">Kod Al</button>
+            </div>
+            <div class="btn-row">
+              <button id="wa-reconnect-btn" class="btn btn-primary">Yeniden Bağlan</button>
+              <button id="wa-reset-btn" class="btn btn-secondary">Yeni QR Üret</button>
+              <button id="wa-logout-btn" class="btn btn-danger">Oturumu Kapat</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Son 14 Gün Aktivite</h3>
+              <button id="cleanup-btn" class="btn btn-ghost btn-sm">🧹 Medya Temizle</button>
+            </div>
+            <div id="activity-chart" class="chart-bars"></div>
+            <div class="provider-list" id="provider-chips"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Chats -->
+      <section id="tab-chats" class="tab-panel">
+        <div class="chats-layout">
+          <div class="card chat-list-card">
+            <div class="card-head"><h3>Sohbet Listesi</h3></div>
+            <div id="chat-list" class="chat-list"></div>
+          </div>
+          <div class="card chat-detail-card">
+            <div class="card-head">
+              <h3 id="chat-detail-title">Bir sohbet seçin</h3>
+              <button id="clear-chat-btn" class="btn btn-danger btn-sm hidden">🧹 Hafızayı Temizle</button>
+            </div>
+            <div id="chat-summary-box" class="summary-box hidden"></div>
+            <div id="chat-messages" class="chat-messages">
+              <p class="muted">Sohbet geçmişini görmek için soldan bir kişi veya grup seçin.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Settings -->
+      <section id="tab-settings" class="tab-panel">
+        <form id="settings-form" class="card settings-grid">
+          <div class="card-head full-span">
+            <h3>Canlı Yapılandırma (Yeniden Başlatma Gerekmez)</h3>
+            <button type="submit" class="btn btn-primary">💾 Kaydet</button>
+          </div>
+
+          <div class="field">
+            <label>Aktif AI Sağlayıcı</label>
+            <select name="aiProvider">
+              <option value="gemini">Google Gemini (Multimodal + Arama)</option>
+              <option value="openai">OpenAI (GPT)</option>
+              <option value="openrouter">OpenRouter</option>
+              <option value="anthropic">Anthropic (Claude)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Gemini Sohbet Modeli</label>
+            <input name="geminiModel" type="text" placeholder="gemini-2.5-flash" />
+          </div>
+
+          <div class="field">
+            <label>Dosya / Medya Analiz Modeli</label>
+            <input name="fileAnalysisModel" type="text" placeholder="gemini-2.5-flash" />
+          </div>
+
+          <div class="field">
+            <label>Görsel Üretim Modeli</label>
+            <input name="imageGenerationModel" type="text" placeholder="gemini-2.5-flash-image" />
+          </div>
+
+          <div class="field">
+            <label>TTS Sesli Yanıt Modeli</label>
+            <input name="ttsModel" type="text" placeholder="gemini-2.5-flash-preview-tts" />
+          </div>
+
+          <div class="field">
+            <label>TTS Ses Tonu</label>
+            <select name="ttsVoice">
+              <option value="Kore">Kore</option>
+              <option value="Puck">Puck</option>
+              <option value="Charon">Charon</option>
+              <option value="Fenrir">Fenrir</option>
+              <option value="Aoede">Aoede</option>
+              <option value="Leda">Leda</option>
+              <option value="Orus">Orus</option>
+              <option value="Zephyr">Zephyr</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>OpenAI Modeli</label>
+            <input name="openaiModel" type="text" placeholder="gpt-4o-mini" />
+          </div>
+
+          <div class="field">
+            <label>OpenRouter Modeli</label>
+            <input name="openrouterModel" type="text" placeholder="google/gemini-2.5-flash" />
+          </div>
+
+          <div class="field">
+            <label>Anthropic Modeli</label>
+            <input name="anthropicModel" type="text" placeholder="claude-3-5-sonnet-latest" />
+          </div>
+
+          <div class="field">
+            <label>DM Bot Etiketi (Boş = Etiketsiz Direkt Cevap)</label>
+            <input name="botTag" type="text" placeholder="@FenoAI veya boş bırakın" />
+          </div>
+
+          <div class="field">
+            <label>Dakikalık Hız Limiti (Mesaj / Kişi)</label>
+            <input name="rateLimitPerMinute" type="number" min="1" max="120" />
+          </div>
+
+          <div class="field">
+            <label>Günlük Görsel Kotası (0 = Sınırsız)</label>
+            <input name="dailyImageLimit" type="number" min="0" max="500" />
+          </div>
+
+          <div class="field">
+            <label>Günlük TTS Kotası (0 = Sınırsız)</label>
+            <input name="dailyTtsLimit" type="number" min="0" max="500" />
+          </div>
+
+          <div class="field checkbox-field">
+            <label>
+              <input name="enableGoogleSearch" type="checkbox" />
+              Google Arama Desteği (Güncel Web Bilgisi)
+            </label>
+          </div>
+
+          <div class="field full-span">
+            <label>Bot Kişiliği (Sistem Promptu)</label>
+            <textarea name="botPrompt" rows="7"></textarea>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB: Access Control -->
+      <section id="tab-access" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>Erişim Politikası</h3></div>
+            <div class="field">
+              <label>Çalışma Modu</label>
+              <select id="access-mode-select">
+                <option value="open">🌍 Herkese Açık (Kara Liste Korumalı)</option>
+                <option value="whitelist">🔒 Sadece İzin Listesi (Whitelist)</option>
+              </select>
+            </div>
+            <hr class="sep" />
+            <form id="access-add-form">
+              <div class="field">
+                <label>Telefon Numarası veya Grup JID</label>
+                <input id="access-target" type="text" placeholder="905551234567 veya 120363...@g.us" required />
+              </div>
+              <div class="field">
+                <label>Liste Türü</label>
+                <select id="access-type">
+                  <option value="blacklist">🚫 Kara Liste (Engelle)</option>
+                  <option value="whitelist">✅ İzin Listesi (Onayla)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Açıklama (İsteğe Bağlı)</label>
+                <input id="access-reason" type="text" placeholder="Spam, VIP grup vb." />
+              </div>
+              <button type="submit" class="btn btn-primary">Kural Ekle</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Aktif Erişim Kuralları</h3></div>
+            <div id="access-rules-list" class="rules-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Logs -->
+      <section id="tab-logs" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>Canlı Sistem Akışı</h3>
+            <div class="log-controls">
+              <select id="log-file-select">
+                <option value="">Canlı Akış (SSE)</option>
+              </select>
+            </div>
+          </div>
+          <div id="log-console" class="log-console"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
